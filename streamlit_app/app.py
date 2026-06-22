@@ -7,6 +7,7 @@ from modules.profiler import render_profile
 from modules.sql_runner import render_sql_runner
 from modules.charts import render_charts
 from modules.exporter import render_exporter
+from modules.db import fetch_upload_log
 
 
 st.set_page_config(
@@ -25,7 +26,7 @@ def main() -> None:
         st.title("Navigation")
         page = st.radio(
             "Go to",
-            ["Upload", "Profile", "SQL Query", "Charts", "Export"],
+            ["Upload", "Profile", "SQL Query", "Charts", "Export", "Upload Log"],
             label_visibility="collapsed",
         )
         st.divider()
@@ -57,6 +58,15 @@ def main() -> None:
             st.session_state.get("dataframes", {}),
             st.session_state.get("query_result"),
         )
+
+    elif page == "Upload Log":
+        st.header("Upload Log")
+        st.caption("Every CSV file uploaded this session is recorded in PostgreSQL.")
+        rows = fetch_upload_log()
+        if rows:
+            st.dataframe(rows, use_container_width=True)
+        else:
+            st.info("No uploads logged yet. Upload a CSV file to see it recorded here.")
 
 
 if __name__ == "__main__":
